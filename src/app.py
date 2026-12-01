@@ -1,29 +1,27 @@
-# Python libs
 from pathlib import Path
 
-# FastAPI libs
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 
-# FastAPI routes
-from src.routes import router
+from src.core.errors import register_error_handlers
+from src.modules.auth.router import router as auth_router
+from src.modules.catalog.router import categories_router, products_router
+from src.modules.orders.router import router as orders_router
 
-from src.db.session import get_db
-get_db()
+app = FastAPI(title='FastAPI E-commerce API')
 
-app = FastAPI()
+register_error_handlers(app)
 
 
 @app.get('/')
-def index():
+def index() -> str:
     return 'Hello World'
-    
+
 
 @app.get('/home')
-def render_home():
-    return FileResponse(
-        path=Path(__file__).parent / 'static' / 'index.html'
-    )
+def render_home() -> FileResponse:
+    return FileResponse(path=Path(__file__).parent / 'static' / 'index.html')
 
 
-app.include_router(router)
+for router in (auth_router, categories_router, products_router, orders_router):
+    app.include_router(router)

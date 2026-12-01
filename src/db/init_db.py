@@ -1,5 +1,6 @@
+from src.db import registry  # noqa: F401  (registra los modelos en Base.metadata)
 from src.db.session import Base, engine
-import src.models
+
 
 def init_db() -> None:
     Base.metadata.create_all(bind=engine)
